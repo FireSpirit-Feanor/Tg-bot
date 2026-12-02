@@ -14,10 +14,23 @@ public class TelegramLauncher {
 
     public static void main(String[] args) {
         try {
+            // Создаём объект бота с опциями
             DefaultBotOptions options = new DefaultBotOptions();
-            options.setProxyHost("223.207.94.164");
-            options.setProxyPort(8080);
-            options.setProxyType(DefaultBotOptions.ProxyType.HTTP);
+
+            // Читаем настройки прокси из переменных окружения
+            String proxyHost = System.getenv("PROXY_HOST");
+            String proxyPort = System.getenv("PROXY_PORT");
+
+            // Если прокси задан — используем его
+            if (proxyHost != null && !proxyHost.isEmpty()) {
+                options.setProxyHost(proxyHost);
+                options.setProxyPort(Integer.parseInt(proxyPort));
+                options.setProxyType(DefaultBotOptions.ProxyType.HTTP);
+                log.info("Используется прокси: {}:{}", proxyHost, proxyPort);
+            } else {
+                // Если прокси не задан — работаем напрямую (например, вне России)
+                log.info("Прокси не настроен, подключаемся напрямую");
+            }
 
             TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
             botsApi.registerBot(new BookTelegramBot(options));
