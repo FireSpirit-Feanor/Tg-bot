@@ -34,10 +34,15 @@ public class SearchHandler implements CommandHandler {
         while (!back) {
             writer.write("\n--- Поиск по названию ---");
             writer.write("Введите название книги (или '0' чтобы вернуться): ");
+            writer.finish();  // ← ДОБАВЛЕНО: отправляем меню одним сообщением
 
             String input = reader.readInput().trim();
             if (input.equals("0")) { back = true; continue; }
-            if (input.isEmpty()) { writer.write("Пустой запрос. Попробуйте снова."); continue; }
+            if (input.isEmpty()) {
+                writer.write("Пустой запрос. Попробуйте снова.");
+                writer.finish();  // ← ДОБАВЛЕНО
+                continue;
+            }
 
             writer.write("Ищем книгу: \"" + input + "\"...");
             log.info("Поиск книги: '{}'", input);
@@ -61,6 +66,8 @@ public class SearchHandler implements CommandHandler {
                 writer.write("Не удалось выполнить поиск: "
                         + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
             }
+            
+            writer.finish();  // ← ДОБАВЛЕНО: отправляем результаты поиска одним сообщением
         }
     }
 }
