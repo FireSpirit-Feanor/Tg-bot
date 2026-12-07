@@ -44,6 +44,7 @@ public class BookBot {
         }
         writer.write("0. Выйти");
         writer.write("Твой выбор: ");
+        writer.finish();  // ← ГЛАВНОЕ ИСПРАВЛЕНИЕ: отправить меню одним сообщением
     }
 
     public void start() {
@@ -55,6 +56,7 @@ public class BookBot {
 
             if (choice.equals("0")) {
                 writer.write("Пока! До новых встреч.");
+                writer.finish();  // ← отправить прощание
                 running = false;
             } else {
                 try {
@@ -65,11 +67,14 @@ public class BookBot {
                         handler.execute();
                     } else {
                         writer.write("Неверная команда. Попробуй ещё раз.");
+                        writer.finish();  // ← отправить ошибку
                     }
                 } catch (NumberFormatException e) {
                     writer.write("Пожалуйста, введите число.");
+                    writer.finish();  // ← отправить ошибку
                 }
             }
         }
     }
 }
+    
