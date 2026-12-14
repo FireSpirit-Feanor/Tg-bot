@@ -6,6 +6,7 @@ import model.BookInfo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import services.BookService;
+import services.FavoritesService;
 
 import java.util.List;
 
@@ -16,11 +17,14 @@ public class SearchHandler implements CommandHandler {
     private final BotReader reader;
     private final BotWriter writer;
     private final BookService bookService;
+    private final FavoritesService favoritesService;
 
-    public SearchHandler(BotReader reader, BotWriter writer, BookService bookService) {
-        this.reader = reader;
-        this.writer = writer;
-        this.bookService = bookService;
+    public SearchHandler(BotReader reader, BotWriter writer, BookService bookService, 
+            FavoritesService favoritesService) {  // ← добавлен параметр
+         this.reader = reader;
+         this.writer = writer;
+         this.bookService = bookService;
+         this.favoritesService = favoritesService;  // ← НОВОЕ
     }
 
     @Override
@@ -59,6 +63,28 @@ public class SearchHandler implements CommandHandler {
                     }
                     if (books.size() > limit) {
                         writer.write("... и ещё " + (books.size() - limit));
+                    }
+                    writer.finish();
+
+                    writer.write("Добавить книгу в избранное? Введите номер (или 0): ");
+                    writer.finish();
+
+                    String addChoice = reader.readInput().trim();
+                    if (!addChoice.equals("0")) {
+                        try {
+                            int bookIndex = Integer.parseInt(addChoice) - 1;
+                            if (bookIndex >= 0 && bookIndex < limit) {
+                                BookInfo chosen = books.get(bookIndex);
+                                if (favoritesService.isFavorite(chosen.getTitle())) {
+                                    writer.write("⭐ Уже в избранном");
+                                } else {
+                                    favoritesService.addFavorite(chosen);
+                                    writer.write("✅ Добавлено в избранное: " + chosen.getTitle());
+                                }
+                                writer.finish();
+                            }
+                        } catch (NumberFormatException e) {
+                        }
                     }
                 }
             } catch (Exception e) {

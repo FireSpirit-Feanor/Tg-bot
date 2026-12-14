@@ -10,6 +10,8 @@ import handlers.GenresHandler;
 import handlers.SearchHandler;
 import services.BookService;
 import services.GoogleBooksService;
+import handlers.FavoritesHandler;
+import services.FavoritesService;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -27,11 +29,13 @@ public class BookBot {
 
         BookService bookService = new GoogleBooksService();
         ReviewService reviewService = new ReviewService(); 
-        
-        handlers.put(1, new GenresHandler(reader, writer, bookService));
-        handlers.put(2, new BestBooksHandler(reader, writer, bookService));
-        handlers.put(3, new SearchHandler(reader, writer, bookService));
+        FavoritesService favoritesService = new FavoritesService();
+
+        handlers.put(1, new GenresHandler(reader, writer, bookService, favoritesService));
+        handlers.put(2, new BestBooksHandler(reader, writer, bookService, favoritesService));
+        handlers.put(3, new SearchHandler(reader, writer, bookService, favoritesService));
         handlers.put(4, new ReviewHandler(reader, writer, reviewService));
+        handlers.put(5, new FavoritesHandler(reader, writer, favoritesService));  
     }
 
     private void showMainMenu() {
